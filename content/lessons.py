@@ -114,6 +114,7 @@ LESSONS = [
                  "it is NOT a vector space."},
          {"warn": "Watch for unusual operations, e.g. c ⊙ (x, y, z) = (cx, y, z). Then (c + d) ⊙ u ≠ c ⊙ u ⊕ d ⊙ u, so it fails."},
          {"practice": ["16-25"]},
+         {"proofs": ["16-25"]},
      ]},
     {"id": "subspace", "title": "Subspace", "icon": "W",
      "summary": "A smaller vector space sitting inside a bigger one: just 3 tests.",
@@ -131,6 +132,7 @@ LESSONS = [
          {"example": {"title": "W = {at² + bt + c : b = a + 1}", "tool": "subspace", "inputs": {"p": "1", "q": "1"}}},
          {"example": {"title": "W = {at² + bt + c : b = 2a}", "tool": "subspace", "inputs": {"p": "2", "q": "0"}}},
          {"practice": ["26-30"]},
+         {"proofs": ["26-30"]},
      ]},
     {"id": "independence", "title": "Linear Independence", "icon": "⊥",
      "summary": "Can one vector be built from the others?",
@@ -148,6 +150,7 @@ LESSONS = [
          {"example": {"title": "a₁ = (1, 6, 1), a₂ = (4, −1, 4), a₃ = (3, 2, 3)", "tool": "independence",
                       "inputs": {"vectors": "1 6 1\n4 -1 4\n3 2 3"}}},
          {"practice": ["31-35", "36-40"]},
+         {"proofs": ["31-35", "36-40"]},
      ]},
     {"id": "rank", "title": "Rank of a Matrix", "icon": "r",
      "summary": "How many truly different rows a matrix has.",
@@ -198,6 +201,7 @@ LESSONS = [
          {"example": {"title": "T(1, 2, 3, 4)", "tool": "basis",
                       "inputs": {"images": "1 2 3 4\n-1 -3 -5 -7\n2 4 6 8\n5 6 7 8", "v": "1, 2, 3, 4"}}},
          {"practice": ["61-65", "66-70", "71-75", "76-80", "81-85"]},
+         {"proofs": ["71-75", "76-80"]},
      ]},
 ]
 

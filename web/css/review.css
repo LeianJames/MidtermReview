@@ -179,3 +179,57 @@ details.card[open] summary { margin-bottom: 14px; }
 @media (max-width: 600px) {
   .p-math .katex-display, .formula .katex-display, .answer .katex-display { font-size: .88em; }
 }
+
+/* ---------- proof guides ---------- */
+.proof-cta {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-decoration: none;
+  border: 1.5px solid var(--accent-line); background: var(--accent-soft); border-radius: 12px;
+}
+.proof-cta:hover { border-color: var(--accent); }
+.proof-cta .li-text > span { color: var(--muted); }
+.proof-tag { font-size: 12px !important; font-weight: 600; color: var(--accent) !important; }
+.verdict { text-align: left; padding: 14px 16px; }
+.verdict b { font-size: 16px; }
+.plain-list { margin: 0; padding-left: 20px; }
+.plain-list li + li { margin-top: 8px; }
+.proof-intro h2 { font-size: 20px; margin-top: 8px; }
+.proof-intro p { margin: 6px 0 12px; }
+.mode-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mode-tabs .pick { padding: 10px 6px; font-size: 13px; text-align: center; line-height: 1.25; }
+.reveal-bar {
+  position: sticky; top: 64px; z-index: 5; display: flex; gap: 8px; align-items: center; margin-top: 10px;
+  padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+}
+.proof-sec h3 { font-size: 16.5px; margin-bottom: 10px; }
+.pl-goal { background: var(--surface-2); border-radius: 10px; padding: 6px 10px; margin-bottom: 10px; overflow-x: auto; overflow-y: hidden; }
+.pl-goal .eyebrow { display: block; }
+.proof-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pl { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; }
+.pl-n {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; margin-top: 4px;
+  background: var(--accent-soft); color: var(--accent); font: 700 12px var(--mono);
+}
+.pl-body { border-bottom: 1px dashed var(--line); padding-bottom: 8px; min-width: 0; }
+.pl:last-child .pl-body { border-bottom: 0; padding-bottom: 0; }
+.pl-stmt { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.pl-stmt .katex-display { margin: .3em 0; text-align: left; }
+.pl-stmt .katex-display > .katex { text-align: left; }
+.pl-why { font-size: 13.5px; color: var(--muted); font-style: italic; }
+.because { color: var(--accent); font-style: normal; font-weight: 700; }
+.no-why .pl-why { display: none; }
+.pl.hidden-line .pl-body { filter: blur(6px); opacity: .35; user-select: none; pointer-events: none; }
+.pl.just-shown .pl-body { animation: enter calc(.45s / var(--speed, 1)) both; }
+.points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.points .check-row { align-items: flex-start; }
+.points .check-row input { margin-top: 3px; flex: none; }
+.steps-list { padding-left: 22px; }
+.steps-list li + li { margin-top: 6px; }
+@media (max-width: 600px) {
+  .mode-tabs .pick { font-size: 12px; padding: 9px 4px; }
+  .reveal-bar { top: 108px; gap: 6px; }
+  .reveal-bar .btn { padding: 8px 10px; font-size: 13.5px; }
+  .reveal-bar .muted { font-size: 12.5px; }
+  .pl { grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+  .pl-n { width: 22px; height: 22px; font-size: 11px; }
+  .pl-stmt .katex-display { font-size: .86em; }
+}

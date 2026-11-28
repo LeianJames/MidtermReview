@@ -108,6 +108,7 @@ function home() {
     h("div", { class: "feature-grid four" },
       card("#/lessons", "📖", "Lessons", "Short notes on each topic with worked examples you can watch."),
       card("#/practice", "✏️", "Activity 3", "All 100 points of questions. Answer, check, then watch the solution."),
+      card("#/proofs", "📝", "Proof guides", "Exactly what to write for each proof question, line by line, with reasons."),
       card("#/quiz", "⏱", "Quiz mode", "Random questions, a score at the end, and retry what you missed."),
       card("#/tools", "🧮", "Solve my own", "Type new numbers and get the same step-by-step explanation.")));
 }
@@ -127,23 +128,32 @@ async function lesson(id) {
   P.markLesson(id);
   const i = CONTENT.lessons.findIndex(l => l.id === id);
   const prev = CONTENT.lessons[i - 1], next = CONTENT.lessons[i + 1];
+  const body = renderBlocks(L.blocks);
+  view.replaceChildren(h("a", { class: "back", href: "#/lessons" }, "← All lessons"),
+    head(`Lesson ${i + 1} of ${CONTENT.lessons.length}`, L.title, L.summary), body,
+    h("div", { class: "pager" },
+      prev ? h("a", { class: "btn", href: `#/lesson/${prev.id}` }, `← ${prev.title}`) : h("span"),
+      next ? h("a", { class: "btn primary", href: `#/lesson/${next.id}` }, `${next.title} →`) : h("a", { class: "btn primary", href: "#/practice" }, "Go practice →")));
+}
+
+/** Draw lesson-style blocks (headings, text, math, lists, tips, examples, practice links). */
+function renderBlocks(blocks) {
   const body = h("article", { class: "lesson" });
-  for (const b of L.blocks) {
+  for (const b of blocks) {
     if (b.h) body.append(h("h2", {}, b.h));
     else if (b.p) body.append(h("p", {}, rich(b.p)));
     else if (b.math) body.append(h("div", { class: "formula block-math" }, tex(b.math, true)));
     else if (b.list) body.append(h("ul", {}, b.list.map(it => h("li", {}, rich(it)))));
+    else if (b.steps) body.append(h("ol", { class: "steps-list" }, b.steps.map(it => h("li", {}, rich(it)))));
+    else if (b.proofs) body.append(h("div", { class: "practice-links" }, h("b", {}, "Proof guides: "),
+      b.proofs.map(qid => { const q = findQuestion(qid); return q ? h("a", { class: "chip accent", href: `#/proof/${encodeURIComponent(qid)}` }, `📝 #${q.pts}`) : null; })));
     else if (b.tip) body.append(h("div", { class: "callout tip" }, h("b", {}, "Tip: "), rich(b.tip)));
     else if (b.warn) body.append(h("div", { class: "callout warn" }, h("b", {}, "Watch out: "), rich(b.warn)));
     else if (b.example) body.append(exampleBlock(b.example));
     else if (b.practice) body.append(h("div", { class: "practice-links" }, h("b", {}, "Practice: "),
       b.practice.map(qid => { const q = findQuestion(qid); return q ? h("a", { class: "chip accent", href: `#/q/${encodeURIComponent(qid)}` }, `#${q.pts}`) : null; })));
   }
-  view.replaceChildren(h("a", { class: "back", href: "#/lessons" }, "← All lessons"),
-    head(`Lesson ${i + 1} of ${CONTENT.lessons.length}`, L.title, L.summary), body,
-    h("div", { class: "pager" },
-      prev ? h("a", { class: "btn", href: `#/lesson/${prev.id}` }, `← ${prev.title}`) : h("span"),
-      next ? h("a", { class: "btn primary", href: `#/lesson/${next.id}` }, `${next.title} →`) : h("a", { class: "btn primary", href: "#/practice" }, "Go practice →")));
+  return body;
 }
 
 function exampleBlock(ex) {
@@ -171,7 +181,7 @@ function practice() {
         s.lesson ? h("a", { class: "chip", href: `#/lesson/${s.lesson}` }, "Lesson") : null),
       s.given ? h("div", { class: "given" }, h("span", { class: "eyebrow" }, "Given"), tex(s.given, true)) : null,
       h("div", { class: "list" }, s.questions.map(q => h("a", { class: "list-item", href: `#/q/${encodeURIComponent(q.id)}` },
-        h("span", { class: "q-num" }, q.pts), h("span", { class: "li-text" }, h("span", { class: "q-prompt" }, rich(q.prompt))), statusDot(q.id)))))));
+        h("span", { class: "q-num" }, q.pts), h("span", { class: "li-text" }, h("span", { class: "q-prompt" }, rich(q.prompt)), q.proof ? h("span", { class: "proof-tag" }, "📝 written proof") : null), statusDot(q.id)))))));
 }
 
 async function question(id) {
@@ -212,11 +222,93 @@ async function question(id) {
       h("div", { class: "row wrap" },
         q.check.type === "self" ? null
           : h("button", { class: "btn ghost small", onclick: () => { P.markQuestion(q.id, "seen"); showSolution(); } }, "Just show me the solution"),
-        q.lesson ? h("a", { class: "btn ghost small", href: `#/lesson/${q.lesson}` }, "Open the lesson") : null)),
+        q.lesson ? h("a", { class: "btn ghost small", href: `#/lesson/${q.lesson}` }, "Open the lesson") : null),
+      q.proof ? h("a", { class: "proof-cta", href: `#/proof/${encodeURIComponent(q.id)}` },
+        h("span", { class: "fc-icon" }, "📝"), h("span", { class: "li-text" }, h("b", {}, "This one needs a written proof"),
+          h("span", {}, "See exactly what to write, line by line, with a reason for each step.")), h("span", { class: "li-go" }, "›")) : null),
     solBox,
     h("div", { class: "pager" },
       prev ? h("a", { class: "btn", href: `#/q/${encodeURIComponent(prev.id)}` }, `← #${prev.pts}`) : h("span"),
       next ? h("a", { class: "btn primary", href: `#/q/${encodeURIComponent(next.id)}` }, `#${next.pts} →`) : h("a", { class: "btn primary", href: "#/quiz" }, "Take a quiz →")));
+}
+
+/* ---------- proofs ---------- */
+
+async function proofsPage() {
+  loading();
+  const M = await getJSON("/api/proofs");
+  view.replaceChildren(head("Proofs", M.title, M.intro),
+    h("div", { class: "card stack" }, h("h2", {}, "Proof guides for Activity 3"),
+      h("div", { class: "list" }, M.guides.map(g => h("a", { class: "list-item", href: `#/proof/${encodeURIComponent(g.id)}` },
+        h("span", { class: "q-num" }, g.pts), h("span", { class: "li-text" }, h("b", {}, g.title), h("span", {}, g.kind)), h("span", { class: "li-go" }, "›"))))),
+    renderBlocks(M.blocks));
+}
+
+/** One proof line: the math (or text), with its reason under it. */
+function proofLine(line, n) {
+  return h("li", { class: "pl" },
+    h("span", { class: "pl-n" }, n),
+    h("div", { class: "pl-body" },
+      h("div", { class: "pl-stmt" }, line.math ? tex(line.math, true) : rich(line.text)),
+      line.why ? h("div", { class: "pl-why" }, h("span", { class: "because" }, "∵ "), rich(line.why)) : null));
+}
+
+async function proofPage(id) {
+  loading();
+  const G = await getJSON(`/api/proof/${encodeURIComponent(id)}`);
+  const lines = [];
+  let n = 0;
+  const sections = G.sections.map(sec => h("section", { class: "card proof-sec" },
+    h("h3", {}, sec.title),
+    sec.statement ? h("div", { class: "pl-goal" }, h("span", { class: "eyebrow" }, "Show that"), tex(sec.statement, true)) : null,
+    h("ol", { class: "proof-lines" }, sec.lines.map(l => { const el = proofLine(l, ++n); lines.push(el); return el; }))));
+
+  // three ways to read the proof
+  let shownCount = 0;
+  const nextBtn = h("button", { class: "btn primary", onclick: () => reveal(1) }, "Show next line");
+  const allBtn = h("button", { class: "btn", onclick: () => reveal(lines.length) }, "Show all");
+  const counter = h("span", { class: "muted" });
+  const bar = h("div", { class: "reveal-bar" }, counter, h("span", { class: "p-spacer" }), allBtn, nextBtn);
+  function reveal(k) {
+    shownCount = Math.min(lines.length, shownCount + k);
+    lines.forEach((el, i) => el.classList.toggle("hidden-line", i >= shownCount));
+    const last = lines[shownCount - 1];
+    if (k === 1 && last) { last.classList.add("just-shown"); last.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    counter.textContent = `${shownCount} / ${lines.length} lines`;
+    nextBtn.disabled = allBtn.disabled = shownCount >= lines.length;
+  }
+  function setMode(m) {
+    tabs.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+    root.classList.toggle("no-why", m === "bare");
+    bar.style.display = m === "practice" ? "" : "none";
+    if (m === "practice") { shownCount = 0; reveal(0); }
+    else lines.forEach(el => el.classList.remove("hidden-line", "just-shown"));
+  }
+  const tabs = h("div", { class: "mode-tabs", role: "tablist" },
+    [["full", "Proof + reasons"], ["practice", "Practice line by line"], ["bare", "Exam version"]]
+      .map(([m, label]) => h("button", { class: "pick", "data-mode": m, onclick: () => setMode(m) }, label)));
+  const q = findQuestion(id);
+  const root = h("div", { class: "proof stack" },
+    h("div", { class: "card stack" },
+      h("div", { class: "q-meta" }, h("span", { class: "chip accent" }, `#${G.pts}`), h("span", { class: "muted" }, G.kind)),
+      G.given ? h("div", { class: "given" }, tex(G.given, true)) : null,
+      h("div", { class: "q-title" }, rich(G.prompt)),
+      h("div", { class: "callout tip" }, h("b", {}, "Goal: "), rich(G.goal)),
+      h("div", { class: "answer verdict" }, h("div", { class: "eyebrow" }, "Answer"), h("b", {}, G.answer))),
+    h("div", { class: "card" }, h("h2", {}, "Plan of attack"), h("ul", { class: "plain-list" }, G.strategy.map(t => h("li", {}, rich(t))))),
+    h("div", { class: "proof-intro" }, h("h2", {}, "The written proof"),
+      h("p", { class: "muted" }, "Copy it onto your paper in this order. The ∵ line is the reason: on an exam, write it to the right of each step."),
+      tabs, bar),
+    ...sections,
+    h("div", { class: "callout warn" }, h("b", {}, "Ways to lose points"), h("ul", {}, G.mistakes.map(t => h("li", {}, rich(t))))),
+    h("div", { class: "card" }, h("h2", {}, "What the checker looks for"),
+      h("ul", { class: "points" }, G.points.map(t => h("li", {}, h("label", { class: "check-row" }, h("input", { type: "checkbox" }), h("span", {}, rich(t)))))),
+      h("p", { class: "hint" }, "Tick each one off against your own written answer.")),
+    h("div", { class: "pager" },
+      h("a", { class: "btn", href: "#/proofs" }, "← All proofs"),
+      q ? h("a", { class: "btn primary", href: `#/q/${encodeURIComponent(id)}` }, `Question #${G.pts} →`) : h("span")));
+  view.replaceChildren(h("a", { class: "back", href: "#/proofs" }, "← How to write proofs"), head("Proof guide", G.title), root);
+  setMode("full");
 }
 
 /* ---------- quiz ---------- */
@@ -354,6 +446,8 @@ const routes = [
   [/^#\/lesson\/(.+)$/, lesson, "lessons"],
   [/^#\/practice$/, practice, "practice"],
   [/^#\/q\/(.+)$/, question, "practice"],
+  [/^#\/proofs$/, proofsPage, "proofs"],
+  [/^#\/proof\/(.+)$/, proofPage, "proofs"],
   [/^#\/quiz$/, quizSetup, "quiz"],
   [/^#\/quiz\/go$/, quizStep, "quiz"],
   [/^#\/tools$/, tools, "tools"],

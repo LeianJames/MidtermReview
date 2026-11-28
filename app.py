@@ -56,6 +56,10 @@ class Handler(SimpleHTTPRequestHandler):
             return self._api(api.content)
         if path.startswith("/api/lesson/"):
             return self._api(api.lesson, path.rsplit("/", 1)[-1])
+        if path == "/api/proofs":
+            return self._api(api.proofs)
+        if path.startswith("/api/proof/"):
+            return self._api(api.proof, path.rsplit("/", 1)[-1])
         if path.startswith("/api/question/"):
             return self._api(api.question, path.rsplit("/", 1)[-1])
         if path.startswith("/api/"):

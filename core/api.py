@@ -3,10 +3,13 @@
     GET  /api/content          sections + questions (no answers), lesson list, tool list
     GET  /api/lesson/<id>      one lesson's blocks
     GET  /api/question/<id>    the worked solution (steps + answer)
+    GET  /api/proofs           how to write proofs + the list of proof guides
+    GET  /api/proof/<id>       the written proof for one question
     POST /api/check            {id, answer}      → {correct, message, answer}
     POST /api/solve            {tool, inputs}    → a worked solution for your own numbers
 """
 from content.lessons import LESSON_BY_ID, LESSONS
+from content.proofs import METHOD, PROOFS
 from content.questions import QUESTIONS, SECTIONS
 from content.tools import TOOLS
 from core.check import mark
@@ -41,7 +44,7 @@ def content() -> dict:
         "sections": [
             {"id": s["id"], "title": s["title"], "lesson": s.get("lesson"), "given": s.get("given"),
              "questions": [{"id": q["id"], "pts": q["pts"], "prompt": q["prompt"], "note": q.get("note"),
-                            "lesson": q.get("lesson") or s.get("lesson"),
+                            "lesson": q.get("lesson") or s.get("lesson"), "proof": q["id"] in PROOFS,
                             "check": _public_check(_solution(q["id"])["check"])}
                            for q in s["questions"]]}
             for s in SECTIONS
@@ -61,7 +64,19 @@ def question(qid: str) -> dict:
     q = QUESTIONS.get(qid)
     sol = _solution(qid)
     return {"id": qid, "pts": q["pts"], "prompt": q["prompt"], "given": q["section"].get("given"),
-            "section": q["section"]["title"], "note": q.get("note"), "result": sol}
+            "section": q["section"]["title"], "note": q.get("note"), "proof": qid in PROOFS, "result": sol}
+
+
+def proofs() -> dict:
+    return {**METHOD, "guides": [{"id": k, "title": p["title"], "kind": p["kind"], "pts": QUESTIONS[k]["pts"]}
+                                 for k, p in PROOFS.items()]}
+
+
+def proof(qid: str) -> dict:
+    if qid not in PROOFS:
+        raise ApiError(404, f"There is no proof guide for '{qid}'.")
+    q = QUESTIONS[qid]
+    return {"id": qid, "pts": q["pts"], "prompt": q["prompt"], "given": q["section"].get("given"), **PROOFS[qid]}
 
 
 def check(body) -> dict:

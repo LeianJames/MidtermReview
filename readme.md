@@ -4,6 +4,7 @@ A study app for your midterm. It works offline, on your computer and on your And
 
 - **Lessons**: Properties of Determinants, Determinants for AI, Vectors, Vector Space, Subspace, Linear Independence, Rank, Basis and Dimension, plus Linear Transformation (Part IV of the activity). Each lesson has worked examples you can watch step by step.
 - **Activity 3**: all 100 points of questions. Type your answer, tap **Check**, then watch the animated solution (vector arrows being drawn, row operations, proof checklists).
+- **Proof guides**: for every question that needs a written proof (16–25, 26–30, 31–40, 71–80), the exact proof to write, line by line, with a reason (∵) for each step. Also: a plan of attack, ways to lose points, and what the checker looks for. Three views: full proof with reasons, **practice** (reveal one line at a time), and **exam version** (no reasons). The **Proofs** page also teaches the 4 proof templates.
 - **Quiz mode**: random questions, a score at the end, and "retry the ones I missed".
 - **Solve my own**: type new numbers (vectors, matrices, transformations) and get the same step-by-step explanation.
 - **Progress**: ✓ / ✗ marks on every question, lessons read, and recent quiz scores. They are saved in the browser on that device.
@@ -19,16 +20,17 @@ The browser opens at http://localhost:8000. Press Ctrl+C in the terminal to stop
 
 ## Run it on the Android phone (Termux)
 
-You already have Termux with `python`, `git` and `sympy`, so only steps 1 and 2 are new.
+You already have Termux with `python`, `git` and `sympy`, so only steps 1 and 2 are new. The code is on GitHub: https://github.com/LeianJames/MidtermReview
 
-**1. Get the folder onto the phone (one time).** Copy `MidtermPrepAi.zip` (on the Desktop, next to this folder) to the phone's **Downloads** folder by USB cable, Google Drive or Messenger. Then in Termux:
+**1. Get the app onto the phone (one time).** In Termux:
 
 ```
-termux-setup-storage
-unzip -o ~/storage/downloads/MidtermPrepAi.zip -d ~/review
+git clone https://github.com/LeianJames/MidtermReview.git ~/review
 ```
 
-(Tap **Allow** when Termux asks for storage. If `unzip` is missing: `pkg install unzip`.)
+(If you already unzipped an older copy into `~/review`, remove it first with `rm -rf ~/review`. Your progress is safe, because it lives in Chrome.)
+
+No internet on the phone? Copy `MidtermPrepAi.zip` (on the Desktop) to the phone's Downloads folder, run `termux-setup-storage`, then `unzip -o ~/storage/downloads/MidtermPrepAi.zip -d ~/review`.
 
 **2. Make a short command (one time).**
 
@@ -44,7 +46,13 @@ review
 
 Chrome opens at http://localhost:8000 (open it yourself if it doesn't). Leave Termux running in the background. If Android closes it, pull down the Termux notification and tap **Acquire wakelock**. To stop: Ctrl+C (Termux's on-screen keyboard has a CTRL key).
 
-**Updating later:** copy the new zip to Downloads and run the `unzip -o …` line again. Your progress is kept, because it lives in Chrome and not in the folder.
+**Getting updates:**
+
+```
+cd ~/review && git pull
+```
+
+Your progress is kept, because it lives in Chrome and not in the folder.
 
 **Tip:** in Chrome, tap ⋮ → **Add to Home screen** so the app gets an icon (Termux still has to be running).
 
@@ -63,6 +71,7 @@ python -m pytest
 | `core/api.py` | What each `/api/...` request does. |
 | `content/questions.py` | The Activity 3 questions. Each one links to the solver that explains it. |
 | `content/lessons.py` | The lesson text, written as simple blocks: heading, paragraph, math, list, tip, example, practice. |
+| `content/proofs.py` | The proof guides: the 4 templates, plus a line-by-line proof with reasons for each proof question. |
 | `content/tools.py` | The "Solve my own" tools and their input fields. |
 | `solvers/` | The math with steps: `vectors.py`, `matrices.py` (rank, independence, determinant), `spaces.py` (vector space and subspace proofs), `transforms.py`. |
 | `web/` | The page. `js/player.js` is the step player from the matrix calculator; `js/scenes.js` draws the vector arrows and checklists. No build step: edit a file, then refresh the page. |
