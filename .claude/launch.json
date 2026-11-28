@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "midterm-review",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["app.py", "--no-open", "--port", "8010"],
+      "port": 8010
+    }
+  ]
+}
