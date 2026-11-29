@@ -53,6 +53,10 @@ class Handler(SimpleHTTPRequestHandler):
             self._json(500, {"detail": f"Server error: {e}"})
 
     def do_GET(self):
+        # Always send the real file (never "304 Not Modified"). Otherwise Chrome can keep a file it saved
+        # from a different app that once ran on the same localhost port, and the page breaks.
+        for h in ("If-Modified-Since", "If-None-Match"):
+            del self.headers[h]
         path = unquote(self.path.split("?")[0])
         if path == "/api/content":
             return self._api(api.content)

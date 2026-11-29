@@ -111,3 +111,10 @@ def test_runs_beside_the_matrix_calculator():
     both = (Path(app.__file__).parent / "both.sh").read_text(encoding="utf-8")
     assert "python app.py --no-open &" in both and "phone_server.py" in both and "trap" in both
     assert "\r" not in both  # must have Unix line endings for Termux
+
+
+def test_never_answers_not_modified(base):
+    """A browser's saved copy must never be reused: always send the current file (avoids mixing apps on one port)."""
+    req = urllib.request.Request(base + "/js/app.js", headers={"If-Modified-Since": "Fri, 01 Jan 2100 00:00:00 GMT"})
+    with urllib.request.urlopen(req) as r:
+        assert r.status == 200 and b"Midterm Review" in r.read()
