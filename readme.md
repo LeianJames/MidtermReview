@@ -16,7 +16,7 @@ pip install sympy
 python app.py
 ```
 
-The browser opens at http://localhost:8000. Press Ctrl+C in the terminal to stop.
+The browser opens at http://localhost:8001. Press Ctrl+C in the terminal to stop.
 
 ## Run it on the Android phone (Termux)
 
@@ -44,7 +44,13 @@ echo "alias review='cd ~/review && python app.py'" >> ~/.bashrc && source ~/.bas
 review
 ```
 
-Chrome opens at http://localhost:8000 (open it yourself if it doesn't). Leave Termux running in the background. If Android closes it, pull down the Termux notification and tap **Acquire wakelock**. To stop: Ctrl+C (Termux's on-screen keyboard has a CTRL key).
+Chrome opens at **http://localhost:8001** (open it yourself if it doesn't). Leave Termux running in the background. If Android closes it, pull down the Termux notification and tap **Acquire wakelock**. To stop: Ctrl+C (Termux's on-screen keyboard has a CTRL key).
+
+**Using it together with the matrix calculator:** the matrix calculator uses `localhost:8000` and this app uses `localhost:8001`, so both can run at once.
+
+- Both at once, with one command: `sh ~/review/both.sh`, then open `localhost:8000` (matrix) and `localhost:8001` (review) in two Chrome tabs. Ctrl+C stops both.
+- Or one per Termux session: swipe in from the left edge of Termux → **NEW SESSION**. Run `review` in one and `matrix` in the other.
+- Shortcuts (run once): `echo "alias matrix='cd ~/matrix-calculator && python phone_server.py'" >> ~/.bashrc` and `echo "alias both='sh ~/review/both.sh'" >> ~/.bashrc && source ~/.bashrc`
 
 **Getting updates:**
 

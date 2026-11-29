@@ -98,3 +98,16 @@ def test_server_errors(base):
     with pytest.raises(urllib.error.HTTPError) as e:
         urllib.request.urlopen(req)
     assert e.value.code == 400
+
+
+def test_runs_beside_the_matrix_calculator():
+    """The matrix calculator uses port 8000, so this app defaults to 8001 and both can run at once."""
+    import inspect
+    from pathlib import Path
+
+    import app
+    assert inspect.signature(app.make_server).parameters["port"].default == 8001
+    assert "default=8001" in inspect.getsource(app.main)
+    both = (Path(app.__file__).parent / "both.sh").read_text(encoding="utf-8")
+    assert "python app.py --no-open &" in both and "phone_server.py" in both and "trap" in both
+    assert "\r" not in both  # must have Unix line endings for Termux

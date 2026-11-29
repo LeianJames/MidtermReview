@@ -1,7 +1,9 @@
 """Midterm Review: runs on the computer AND on an Android phone (Termux). Needs only Python + sympy.
 
-    python app.py              then open http://localhost:8000 (opens by itself on the phone)
+    python app.py              then open http://localhost:8001 (opens by itself on the phone)
     python app.py --port 9000
+
+Port 8001, so it can run at the same time as the matrix calculator (which uses 8000).
 """
 import argparse
 import json
@@ -82,13 +84,13 @@ class Handler(SimpleHTTPRequestHandler):
         return self._json(404, {"detail": "Not found."})
 
 
-def make_server(host="127.0.0.1", port=8000) -> ThreadingHTTPServer:
+def make_server(host="127.0.0.1", port=8001) -> ThreadingHTTPServer:
     return ThreadingHTTPServer((host, port), partial(Handler, directory=str(WEB)))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Midterm Review")
-    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--port", type=int, default=8001)
     parser.add_argument("--host", default="127.0.0.1",
                         help="127.0.0.1 = only this device (default). 0.0.0.0 = also other devices on the Wi-Fi.")
     parser.add_argument("--no-open", action="store_true", help="don't open the browser")
@@ -97,7 +99,8 @@ def main() -> None:
     try:
         server = make_server(args.host, args.port)
     except OSError:
-        print(f"Port {args.port} is busy. Is the app already running? Try: python app.py --port 8001")
+        print(f"Port {args.port} is busy: the review app is probably already running.")
+        print(f"Just open http://localhost:{args.port} in Chrome, or use another port: python app.py --port 8002")
         sys.exit(1)
     threading.Thread(target=api.content, daemon=True).start()  # work out all solutions in the background
     url = f"http://localhost:{args.port}"
